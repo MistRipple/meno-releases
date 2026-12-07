@@ -1,0 +1,24 @@
+name: 问题反馈 (Bug Report)
+description: 反馈右键菜单未出现、文件创建失败、应用扫描异常或自动更新相关 Bug
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰描述你遇到的异常现象
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 在访达某目录（如桌面 / 文稿 / 外接硬盘）空白处右键
+        2. 点击「新建文件」并选择某个文件类型（如 .docx / .md）
+        3. 出现的问题是...
+  - type: input
+    id: env
+    attributes:
+      label: 系统与 Meno 版本环境
+      placeholder: 例如：macOS 15.x / 26.x / 27.x (Apple Silicon)，Meno v0.1.0（可在设置「关于与更新」一键复制）
