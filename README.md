@@ -50,14 +50,14 @@ brew trust --cask mistripple/tap/meno
 brew install --cask MistRipple/tap/meno
 
 # 3. 移除隔离标记（当前为免费本地签名，暂未接入 Apple 公证）
-xattr -dr com.apple.quarantine /Applications/Meno.app
+xattr -dr com.apple.quarantine /Applications/Meno.app && open -a Meno
 ```
 
 首次安装完成后打开一次 **Meno**，点击启用访达扩展（或前往 **系统设置 → 通用 → 登录项与扩展 → 访达扩展** 勾选「Meno 新建文件」），即可在访达空白处右键使用。
 
 **升级：**
 ```bash
-brew update && brew upgrade --cask MistRipple/tap/meno && xattr -dr com.apple.quarantine /Applications/Meno.app
+brew update && brew upgrade --cask MistRipple/tap/meno && xattr -dr com.apple.quarantine /Applications/Meno.app && open -a Meno
 ```
 
 **卸载：**
@@ -87,6 +87,13 @@ xattr -dr com.apple.quarantine /Applications/Meno.app
 | 访达右键新建文件 | 在桌面或任意可写文件夹空白处右键 → **新建文件** |
 | 访达顶栏快捷新建 | 访达窗口顶栏右键「自定义工具栏…」，拖入 **新建文件** 按钮即可点击直达 |
 | 关闭设置并释放主程序内存 | `⌘W` 或关闭窗口（访达扩展继续按需工作） |
+
+## 常见问题
+
+- **更新后右键菜单不见了？**
+  由于 Meno 目前采用免费本地签名，通过 Homebrew 或 DMG 覆盖更新后需执行一次 `xattr -dr com.apple.quarantine /Applications/Meno.app && open -a Meno`，启动 Meno 时会自动重新注册并启用新版访达扩展（设置窗口可直接关闭）。
+- **启用扩展后，桌面右键仍未立刻出现「新建文件」？**
+  macOS 访达的桌面视图有时不会立刻附着新启用的扩展：请先确认「系统设置 → 通用 → 登录项与扩展 → 访达扩展」已勾选「Meno 新建文件」，然后按住 `Option` 右键程序坞（Dock）里的「访达」图标选择 **重新开启**，桌面右键菜单会立即生效。
 
 ## 问题反馈与建议
 
