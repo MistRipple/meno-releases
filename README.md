@@ -8,7 +8,7 @@
 
 ## 核心亮点
 
-- **零常驻主程序 + 超轻访达扩展**：主程序约 960 KB、扩展约 476 KB，仅链接极简系统核心框架（无 Electron、无 WebView、无 Swift 运行时）。设置窗口关闭即彻底退出，无需辅助功能权限、无后台常驻进程，仅原生 `FIFinderSync` 扩展在访达右键时按需工作，空闲 `0%` CPU、常驻仅约 **7 MB**。
+- **零常驻主程序 + 超轻访达扩展**：Rust 核心与 Objective-C Finder Sync 桥接（无 Electron、无 WebView、无 Swift 运行时）。设置窗口关闭即彻底退出，无需辅助功能权限、无后台常驻进程，仅原生 `FIFinderSync` 扩展在访达右键时按需工作，空闲 `0%` CPU、常驻仅约 **7 MB**。
 - **自动扫描本机已装软件**：智能扫描 `/Applications`、`~/Applications` 与 `/System/Applications`，自动识别已安装应用可编辑的文档格式（如 WPS Office、Microsoft Office、VS Code、文本编辑等）并整理友好软件名；默认清爽勾选 `.txt` / `.md` / `.docx` / `.xlsx` / `.pptx`，其余类型随时一键启用。
 - **纯 Rust 原生合规 Office 模板**：内置零依赖纯 Rust ZIP 打包器，新建的 `.docx` / `.xlsx` / `.pptx` 均为符合 OOXML 规范的完整空白压缩文档，WPS Office、Microsoft Office、Pages / Numbers / Keynote 均可直接无报错打开；同时支持导入任意本地文件作为自定义模板。
 - **贴合习惯的布局与命名风格**：
@@ -16,7 +16,7 @@
   - 支持 **macOS 风格**（`未命名.txt`、`未命名 2.txt`）与 **Windows 风格**（`新建文本文档.txt`、`新建文本文档 (2).txt`）自动防重名；
   - 修改配置后通过分布式通知即时热同步至访达扩展，无需重启访达。
 - **支持访达顶栏快捷按钮与智能检测提示**：内置访达顶部工具栏「新建文件」原生按钮（在任意访达窗口均可直接点击，不受 iCloud 同步限制）；若检测到系统开启了 iCloud 桌面同步，设置页会自动给出清晰说明。
-- **内置 Ed25519 签名原生自动更新**：默认关闭自动联网检查（可在设置中按需开启每日检查），菜单栏与设置页支持手动「检查更新…」，全程校验 SHA-256 与 Ed25519 签名，支持无隔离标记原子替换升级。
+- **内置 Ed25519 签名原生自动更新**：默认关闭自动联网检查（可在设置中按需开启每日检查），菜单栏与设置页支持手动「检查更新…」，全程校验 SHA-256 与 Ed25519 签名，支持原子替换升级。
 
 ## 界面预览
 
@@ -38,44 +38,23 @@
 
 ![Meno 关于与原生自动更新](screenshots/04-about-and-updates.jpg)
 
-## 安装方式（macOS 13+ / Apple Silicon）
+## 安装与升级
 
-### 方式一：Homebrew 安装（推荐，Homebrew 7+）
+**macOS 13 及以上 · Apple Silicon 和 Intel**
+
+[下载 Meno 0.3.2 通用安装包](https://github.com/MistRipple/meno-releases/releases/download/v0.3.2/Meno-v0.3.2-universal.dmg) · [版本说明与校验和](https://github.com/MistRipple/meno-releases/releases/tag/v0.3.2) · [查看最新版](https://github.com/MistRipple/meno-releases/releases/latest)
+
+两种芯片共用一个 Universal 2 安装包，macOS 会自动选择原生版本。打开 DMG，将 `Meno.app` 拖入「应用程序」。从旧版 arm64 安装包首次升级时，请先退出应用，再使用新版 DMG 或 Homebrew。此版本使用 MistRipple 自签名，未经 Apple 公证。macOS 可能限制首次启动。
+
+**使用 Homebrew 安装**
 
 ```bash
-# 1. 添加 Tap 并按最小权限仅信任 meno
 brew tap MistRipple/tap
 brew trust --cask mistripple/tap/meno
-
-# 2. 安装 Meno
-brew install --cask MistRipple/tap/meno
-
-# 3. 移除隔离标记（当前为免费本地签名，暂未接入 Apple 公证）
-xattr -dr com.apple.quarantine /Applications/Meno.app && open -a Meno
+brew install --cask mistripple/tap/meno
 ```
 
-首次安装完成后打开一次 **Meno**，点击启用访达扩展（或前往 **系统设置 → 通用 → 登录项与扩展 → 访达扩展** 勾选「Meno 新建文件」），即可在访达空白处右键使用。
-
-**升级：**
-```bash
-brew update && brew upgrade --cask MistRipple/tap/meno && xattr -dr com.apple.quarantine /Applications/Meno.app && open -a Meno
-```
-
-**卸载：**
-```bash
-# 卸载应用
-brew uninstall --cask meno
-
-# 若需同时清除本地配置与自定义模板数据
-brew uninstall --cask --zap meno
-```
-
-### 方式二：手动下载 DMG
-
-前往 [Releases](https://github.com/MistRipple/meno-releases/releases/latest) 下载 `Meno-v*-arm64.dmg`，拖入「应用程序」后执行一次：
-```bash
-xattr -dr com.apple.quarantine /Applications/Meno.app
-```
+升级用 `brew upgrade --cask mistripple/tap/meno`，卸载用 `brew uninstall --cask mistripple/tap/meno`。
 
 ## 常用快捷键与交互
 
@@ -92,7 +71,7 @@ xattr -dr com.apple.quarantine /Applications/Meno.app
 ## 常见问题
 
 - **更新后右键菜单不见了？**
-  由于 Meno 目前采用免费本地签名，通过 Homebrew 或 DMG 覆盖更新后需执行一次 `xattr -dr com.apple.quarantine /Applications/Meno.app && open -a Meno`，启动 Meno 时会自动重新注册并启用新版访达扩展（设置窗口可直接关闭）。
+  从「应用程序」打开新版 Meno，检查访达扩展状态并按提示在系统设置中启用。
 - **访达本地文件夹有「新建文件」，但桌面右键没有？**
   若你开启了 **系统设置 → Apple 账户 → iCloud → 云盘 → 桌面与文稿文件夹** 同步，**macOS 14 及以上版本会在系统层屏蔽所有第三方访达扩展在 iCloud 同步的桌面与文稿中显示右键菜单**。为保持零常驻、零辅助功能权限的纯净体验，Meno 不会常驻拦截全局鼠标事件；你可以：
   1. 在本地目录（如「下载」或自定义本地文件夹）直接使用右键新建；
@@ -104,3 +83,23 @@ xattr -dr com.apple.quarantine /Applications/Meno.app
 ## 问题反馈与建议
 
 欢迎直接在本仓库提交 [Issue](https://github.com/MistRipple/meno-releases/issues/new/choose) 反馈 Bug 或提出体验建议！
+
+---
+
+## English
+
+Create documents from Finder using built-in or custom templates. Open Meno to configure file types and enable its Finder extension.
+
+### Installation
+
+[Download Meno 0.3.2 for macOS](https://github.com/MistRipple/meno-releases/releases/download/v0.3.2/Meno-v0.3.2-universal.dmg) · [Release notes and checksums](https://github.com/MistRipple/meno-releases/releases/tag/v0.3.2) · [Latest release](https://github.com/MistRipple/meno-releases/releases/latest)
+
+The Universal 2 DMG runs natively on Apple Silicon and Intel Macs with macOS 13 or later. Open the disk image and drag `Meno.app` to Applications. To upgrade from the arm64-only version, quit the app and use the new DMG or Homebrew. This release is self-signed by MistRipple and has not been notarized by Apple. macOS may restrict first launch.
+
+```bash
+brew tap MistRipple/tap
+brew trust --cask mistripple/tap/meno
+brew install --cask mistripple/tap/meno
+```
+
+To upgrade, run `brew upgrade --cask mistripple/tap/meno`. To uninstall, run `brew uninstall --cask mistripple/tap/meno`.
